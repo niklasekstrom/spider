@@ -4,7 +4,7 @@
 // Definitions that are shared between Amiga and RP2040.
 
 // Clockport registers.
-#define REG_RESERVED_0          0
+#define REG_STATUS              0   // RO
 #define REG_RESERVED_1          1
 #define REG_UPPER_LENGTH        2   // WO, Upper byte for lengths
 #define REG_CARD_DETECT         3   // RO, Read CD
@@ -20,6 +20,9 @@
 #define REG_INT_ARMED           13  // WO
 #define REG_FIFO                14  // RW, Write to TX, Read from RX
 #define REG_IDENT               15  // RO
+
+// Status.
+#define STATUS_RX_DISCARD_EMPTY 0x01
 
 // Interrupts.
 #define IRQ_CD_CHANGED          1

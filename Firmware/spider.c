@@ -126,6 +126,8 @@ static void handle_reset()
     rx_discard_bytes_left = 0;
     tx_feed_bytes_left = 0;
 
+    registers[REG_STATUS] = STATUS_RX_DISCARD_EMPTY;
+
     registers[REG_RX_HEAD] = 0;
     registers[REG_RX_TAIL] = 0;
     registers[REG_TX_HEAD] = 0;
@@ -158,6 +160,9 @@ static void handle_rx_discard(uint32_t data)
     uint32_t increment = (upper_byte << 8) | (data & 0xff);
     rx_discard_bytes_left += increment;
     upper_byte = 0;
+
+    if (rx_discard_bytes_left)
+        registers[REG_STATUS] &= ~STATUS_RX_DISCARD_EMPTY;
 }
 
 static void handle_tx_feed(uint32_t data)
@@ -212,6 +217,9 @@ static void handle_fifo_data()
         {
             (void) spi_get_hw(spi0)->dr;
             rx_discard_bytes_left--;
+
+            if (rx_discard_bytes_left == 0)
+                registers[REG_STATUS] |= STATUS_RX_DISCARD_EMPTY;
         }
         else
         {
@@ -560,6 +568,7 @@ int __not_in_flash_func(main)()
     for (int i = 0; i < sizeof(registers); i++)
         registers[i] = 0;
 
+    registers[REG_STATUS] = STATUS_RX_DISCARD_EMPTY;
     registers[REG_CARD_DETECT] = (gpio_get_all() & (1 << PIN_CDET)) == 0 ? 1 : 0;
 
     registers[REG_IDENT] = ident_data[0];
